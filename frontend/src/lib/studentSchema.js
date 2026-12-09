@@ -1,3 +1,4 @@
+
 import { z } from "zod";
 
 const clean = (text) => text.replace(/[<>]/g, "");
@@ -5,10 +6,10 @@ const clean = (text) => text.replace(/[<>]/g, "");
 const studentSchema = z.object({
   name: z
     .string()
-    .min(4, "must be 4 characters")
-    .max(20, "maximum 20 characters")
+    .min(4, "Name must be at least 4 characters")
+    .max(20, "Maximum 20 characters")
     .trim()
-    .regex(/^[A-Za-z .]+$/, "only letters, space and dot are allowed")
+    .regex(/^[A-Za-z .]+$/, "Only letters, spaces and dots are allowed")
     .transform(clean),
 
   email: z
@@ -19,14 +20,18 @@ const studentSchema = z.object({
     .transform(clean),
 
   age: z.coerce
-    .number({ message: "age must be a number" })
-    .int("age must be a whole number")
-    .min(18, "age must be at least 18")
-    .max(60, "age should not exceed 60"),
+    .number()
+    .int("Age must be a whole number")
+    .min(18, "Age must be at least 18")
+    .max(50, "Age should not exceed 50"),
 
-  course: z.enum(["CSE", "IT", "ECE", "MECH", "CSBS"], {
-    message: "select a course",
+  department: z.enum(["CSE", "IT", "ECE", "MECH", "CSBS"], {
+    message: "Select a department",
   }),
+
+  password: z
+    .string()
+    .min(6, "Password must be at least 6 characters"),
 });
 
 export default studentSchema;
