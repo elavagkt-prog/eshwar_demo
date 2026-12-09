@@ -119,7 +119,7 @@ export const registerStudent = async (req, res) => {
             department: req.body.department,
             age: req.body.age,
             password: hashedPassword,
-            role: "student"
+            role: "admin"
         });
         res.status(201).json({message: "Student registered successfully", student});
 
