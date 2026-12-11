@@ -16,7 +16,7 @@ jobs:
 
      defaults: 
         run: 
-          working-direcctory: frontend 
+          working-directory: frontend 
 
      steps: 
        - name: Get project code
@@ -36,4 +36,4 @@ jobs:
          env: 
             VITE_API_URL: https://eshwar-demo.onrender.com
             VITE_SOCKET_URL: https://eshwar-demo.onrender.com
-            
+
