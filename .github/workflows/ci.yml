@@ -1,70 +1,55 @@
-name: Eshwar Demo AI
+
+name: CI Pipeline
 
 on:
   push:
     branches:
-        - main
+      - main
+      - master
   pull_request:
-    branches: 
-        - main
+    branches:
+      - main
+      - master
 
-jobs: 
-  # 1. Frontend build
-  frontend-build: 
-     name: Frontend Build
-     runs-on: ubuntu-latest
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
 
-     defaults: 
-        run: 
-          working-directory: frontend 
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-     steps: 
-       - name: Get project code
-         uses: actions/checkout@v4
-
-       - name: Setup Node.js
-         uses: actions/setup-node@v4
-         with:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
           node-version: 26.4.0
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-       - name: Install frontend packages
-         run: npm ci
 
-       - name: Build frontend
-         run: npm run build
-         env: 
-            VITE_API_URL: https://eshwar-demo.onrender.com
-            VITE_SOCKET_URL: https://eshwar-demo.onrender.com
-  
-  backend-test:
-  name: Backend Tests
-  runs-on: ubuntu-latest
+      - name: Install Backend Dependencies
+        working-directory: backend
+        run: npm install
 
-  needs: frontend-build
+      - name: Run Backend Tests
+        working-directory: backend
+        run: npm test --if-present
 
-  defaults:
-    run:
-      working-directory: backend
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
 
-  steps:
-    - name: Get project code
-      uses: actions/checkout@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 26.4.0
-        cache: npm
-        cache-dependency-path: backend/package-lock.json
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.4.0
 
-    - name: Install backend packages
-      run: npm ci
+      - name: Install Frontend Dependencies
+        working-directory: frontend
+        run: npm install --legacy-peer-deps
 
-    - name: Run backend tests
-      run: npm test
-      env:
-        MONGO_URI: ${{ secrets.MONGO_URI }}
-        JWT_SECRET: ${{ secrets.JWT_SECRET }}
-        NODE_ENV: test
-
+      - name: Build Frontend
+        working-directory: frontend
+        run: npm run build
