@@ -4,10 +4,10 @@ import Student from "../models/Student.js";
 import bcrypt from "bcryptjs";
 
 export const connectTestDB = async () => {
-    const mongoURI = process.env.TEST_MONGO_URI;
+    const mongoURI = process.env.MONGO_URI;
 
     if (!mongoURI) {
-        throw new Error("TEST_MONGO_URI is missing. Configure a separate test database.");
+        throw new Error("MONGO_URI is missing");
     }
 
     if (!process.env.JWT_SECRET) {
@@ -28,7 +28,7 @@ export const clearTestDB = async () => {
 export const createTestAdmin = async () => {
     const hashedPassword = await bcrypt.hash("Admin@123", 10);
 
-    const admin = await Student.create({
+    return await Student.create({
         name: "Test Admin",
         email: "admin@test.com",
         department: "CSE",
@@ -36,11 +36,12 @@ export const createTestAdmin = async () => {
         password: hashedPassword,
         role: "admin"
     });
-
-    return admin;
 };
 
 export const closeTestDB = async () => {
-    await mongoose.disconnect();
+    if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+    }
+
     console.log("Test database disconnected");
 };
